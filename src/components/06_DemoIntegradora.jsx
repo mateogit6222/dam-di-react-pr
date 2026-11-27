@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ResumenKPIs from './ResumenKPIs.jsx';
 
 // ============================================================================
@@ -12,11 +12,25 @@ import ResumenKPIs from './ResumenKPIs.jsx';
 // - Comunicación mediante props y composición de componentes
 // ============================================================================
 
+const STORAGE_KEY = 'dam_di_expedientes_v1';
+
 const EXPEDIENTES_INICIALES = [
   { id: 101, nombre: 'Lucía Serrano', nota: 8.7, modulos: ['DI', 'PSP', 'AD'] },
   { id: 102, nombre: 'Marcos Vega', nota: 4.3, modulos: ['DI', 'SGE'] },
   { id: 103, nombre: 'Sofía Navarro', nota: 9.5, modulos: ['DI', 'PSP', 'AD', 'PMDM'] }
 ];
+
+// Lee los expedientes guardados en localStorage con respaldo seguro a los datos iniciales
+function cargarExpedientesIniciales() {
+  try {
+    const guardado = localStorage.getItem(STORAGE_KEY);
+    if (!guardado) return EXPEDIENTES_INICIALES;
+    const parseado = JSON.parse(guardado);
+    return Array.isArray(parseado) ? parseado : EXPEDIENTES_INICIALES;
+  } catch {
+    return EXPEDIENTES_INICIALES;
+  }
+}
 
 function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
   const aprobado = alumno.nota >= 5;
@@ -56,17 +70,45 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
 }
 
 export default function DemoIntegradora() {
-  const [expedientes, setExpedientes] = useState(EXPEDIENTES_INICIALES);
+  const [expedientes, setExpedientes] = useState(cargarExpedientesIniciales);
   const [soloAprobados, setSoloAprobados] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('nota-desc');
   const [seleccionado, setSeleccionado] = useState(null);
+  const omitirGuardadoRef = useRef(false);
 
   // Estado controlado del formulario de alta de nuevos expedientes
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [nuevaNota, setNuevaNota] = useState('');
   const [nuevosModulos, setNuevosModulos] = useState('');
   const [errorFormulario, setErrorFormulario] = useState('');
+
+  // Persistencia automática en localStorage cada vez que cambian los expedientes
+  useEffect(() => {
+    if (omitirGuardadoRef.current) {
+      omitirGuardadoRef.current = false;
+      return;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expedientes));
+    } catch {
+      // Si localStorage no está disponible o está lleno, evitamos romper la interfaz
+    }
+  }, [expedientes]);
+
+  const restablecerDatosIniciales = () => {
+    omitirGuardadoRef.current = true;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignoramos errores de almacenamiento en entornos restringidos
+    }
+    setExpedientes(EXPEDIENTES_INICIALES);
+    setSeleccionado(null);
+    setBusqueda('');
+    setSoloAprobados(false);
+    setOrden('nota-desc');
+  };
 
   const manejarAltaExpediente = (e) => {
     e.preventDefault();
@@ -257,6 +299,17 @@ export default function DemoIntegradora() {
               onClick={() => setSoloAprobados((prev) => !prev)}
             >
               {soloAprobados ? 'Mostrar todos los alumnos' : 'Solo aprobados (>= 5)'}
+            </button>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              className="btn btn-danger"
+              style={{ width: '100%' }}
+              onClick={restablecerDatosIniciales}
+            >
+              Restablecer datos iniciales
             </button>
           </div>
         </div>
