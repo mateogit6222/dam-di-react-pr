@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ResumenKPIs from './ResumenKPIs.jsx';
 
 // ============================================================================
 // [CLAVE EXPOSICIÓN 6] DEMO INTEGRADORA DE TODAS LAS CARACTERÍSTICAS DE JSX
@@ -128,6 +129,9 @@ export default function DemoIntegradora() {
         <p className="subtitle">
           Composición de componentes reutilizables aplicando todas las reglas de JSX.
         </p>
+
+        {/* Cuadro de mando dinámico calculado sobre la lista filtrada */}
+        <ResumenKPIs alumnos={listaOrdenada} />
 
         {/* Formulario controlado para dar de alta nuevos expedientes */}
         <form className="box" onSubmit={manejarAltaExpediente} style={{ marginBottom: '1rem' }}>
