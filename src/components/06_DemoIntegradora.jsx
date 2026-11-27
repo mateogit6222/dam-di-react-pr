@@ -24,7 +24,7 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
     <article
       className="box"
       style={{
-        borderColor: seleccionado ? '#38bdf8' : '#334155',
+        borderColor: seleccionado ? 'var(--primary)' : 'var(--border)',
         borderWidth: seleccionado ? '2px' : '1px'
       }}
     >
@@ -56,11 +56,24 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
 
 export default function DemoIntegradora() {
   const [soloAprobados, setSoloAprobados] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
+  const [orden, setOrden] = useState('nota-desc');
   const [seleccionado, setSeleccionado] = useState(null);
 
-  const listaFiltrada = soloAprobados
-    ? EXPEDIENTES.filter((a) => a.nota >= 5)
-    : EXPEDIENTES;
+  // Filtrado combinable por nombre y estado académico
+  const termino = busqueda.trim().toLowerCase();
+  const listaFiltrada = EXPEDIENTES.filter((alumno) => {
+    const coincideNombre = alumno.nombre.toLowerCase().includes(termino);
+    const cumpleNota = soloAprobados ? alumno.nota >= 5 : true;
+    return coincideNombre && cumpleNota;
+  });
+
+  // Ordenación sin mutar el array filtrado
+  const listaOrdenada = [...listaFiltrada].sort((a, b) => {
+    if (orden === 'nota-asc') return a.nota - b.nota;
+    if (orden === 'nombre-asc') return a.nombre.localeCompare(b.nombre, 'es');
+    return b.nota - a.nota;
+  });
 
   return (
     <>
@@ -70,32 +83,80 @@ export default function DemoIntegradora() {
           Composición de componentes reutilizables aplicando todas las reglas de JSX.
         </p>
 
-        <div className="btn-row" style={{ marginBottom: '1rem', alignItems: 'center' }}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setSoloAprobados((prev) => !prev)}
-          >
-            {soloAprobados ? 'Mostrar todos los alumnos' : 'Filtrar solo aprobados (>= 5)'}
-          </button>
+        {/* Controles de búsqueda, filtro y ordenación */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: '0.75rem',
+            marginBottom: '1rem',
+            alignItems: 'end'
+          }}
+        >
+          <div>
+            <label htmlFor="buscador-expedientes" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+              Buscar alumno por nombre:
+            </label>
+            <input
+              id="buscador-expedientes"
+              type="search"
+              className="input"
+              placeholder="Ej.: Lucía, Marcos..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
 
-          {seleccionado && (
+          <div>
+            <label htmlFor="orden-expedientes" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+              Ordenar por:
+            </label>
+            <select
+              id="orden-expedientes"
+              className="input"
+              value={orden}
+              onChange={(e) => setOrden(e.target.value)}
+            >
+              <option value="nota-desc">Nota: mayor a menor</option>
+              <option value="nota-asc">Nota: menor a mayor</option>
+              <option value="nombre-asc">Nombre: A-Z</option>
+            </select>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ width: '100%' }}
+              onClick={() => setSoloAprobados((prev) => !prev)}
+            >
+              {soloAprobados ? 'Mostrar todos los alumnos' : 'Solo aprobados (>= 5)'}
+            </button>
+          </div>
+        </div>
+
+        {seleccionado && (
+          <div style={{ marginBottom: '1rem' }}>
             <span className="pill">
               Seleccionado: {seleccionado.nombre} (ID #{seleccionado.id})
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
-        <div className="grid-2">
-          {listaFiltrada.map((alumno) => (
-            <TarjetaExpediente
-              key={alumno.id}
-              alumno={alumno}
-              seleccionado={seleccionado?.id === alumno.id}
-              onSeleccionar={setSeleccionado}
-            />
-          ))}
-        </div>
+        {listaOrdenada.length === 0 ? (
+          <p className="empty-state">No se encontraron expedientes con esos criterios</p>
+        ) : (
+          <div className="grid-2">
+            {listaOrdenada.map((alumno) => (
+              <TarjetaExpediente
+                key={alumno.id}
+                alumno={alumno}
+                seleccionado={seleccionado?.id === alumno.id}
+                onSeleccionar={setSeleccionado}
+              />
+            ))}
+          </div>
+        )}
 
         <p className="file-hint">
           Archivo para mostrar en VS Code: <code className="code-inline">src/components/06_DemoIntegradora.jsx</code>
