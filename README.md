@@ -1,27 +1,49 @@
-# M10.2. JSX con React — Proyecto de Demostración para el Aula
+# M10.2. JSX con React — Evolución de Aplicación React (DAM2)
 
-Proyecto educativo en **React 18 + Vite** diseñado para explicar paso a paso todas las características de **JSX (JavaScript XML)** directamente desde Visual Studio Code.
+**Autor:** Mateo García Carrasco  
+**Módulo:** Desarrollo de Interfaces — 2.º CFGS en Desarrollo de Aplicaciones Multiplataforma (DAM)  
+**Repositorio GitHub:** https://github.com/mateogit6222/dam-di-react-pr  
+**Aplicación en producción (Vercel):** https://dam-di-react-pr.vercel.app
 
-## Puesta en marcha rápida (3 pasos)
+Aplicación didáctica interactiva construida con **React 18 + Vite** y evolucionada con los **10 tickets del backlog** de Desarrollo de Interfaces.
 
-1. Abre esta carpeta en **Visual Studio Code**.
-2. Abre una terminal integrada (`Ctrl + ñ` o `Ctrl + \``) y ejecuta:
+---
+
+## Resumen de mejoras implementadas (10 Tickets)
+
+1. **Ticket 01 — Identidad Corporativa y Selector de Tema (`src/App.jsx`, `src/index.css`):** Botón en `<header>` para alternar entre modo oscuro y modo claro mediante clases CSS en el contenedor principal, más `<footer>` corporativo con autor, módulo y año dinámico (`{new Date().getFullYear()}`).
+2. **Ticket 02 — Validación Reactiva de Formulario (`src/components/01_SintaxisYFragmentos.jsx`):** `<input id="campo-alumno" />` controlado con `useState`, aviso de error en rojo con `role="alert"` si tiene menos de 3 caracteres y saludo personalizado en tiempo real a partir de 3 caracteres.
+3. **Ticket 03 — Calculadora Fiscal con IVA y Descuentos (`src/components/02_ExpresionesYEstilos.jsx`):** Selector `<select>` de IVA (`21%` General, `10%` Reducido, `4%` Superreducido), descuento numérico (`0`–`50` %), desglose completo con 2 decimales y total final resaltado en verde con `style={{ ... }}` cuando el descuento es mayor que `0`.
+4. **Ticket 04 — Corrección de "La Trampa del 0" y Estado Vacío (`src/components/03_RenderizadoCondicional.jsx`):** Eliminación del fallo `notificaciones && ...`, botón `"Marcar todas como leídas"` deshabilitado con `disabled={notificaciones === 0}` y mensaje informativo cuando no hay avisos pendientes.
+5. **Ticket 05 — Buscador en Tiempo Real y Control de Duplicados (`src/components/04_ListasYKeys.jsx`):** Prevención de módulos duplicados por nombre (insensible a mayúsculas/minúsculas) con aviso de error, buscador en tiempo real por nombre o código y contador `"Mostrando X de Y módulos"`.
+6. **Ticket 06 — Auditoría de Eventos y Banco de Pruebas XSS (`src/components/05_EventosYSeguridadXSS.jsx`):** Historial de los últimos 5 eventos con `.map()` y `key` única, botón `"Limpiar historial"` y 3 botones para cargar payloads XSS de prueba y comprobar su escapado seguro en JSX.
+7. **Ticket 07 — Buscador y Ordenación de Expedientes (`src/components/06_DemoIntegradora.jsx`):** Buscador por nombre combinable con `"Solo aprobados"`, `<select>` de ordenación (`Nota: mayor a menor`, `Nota: menor a mayor`, `Nombre: A-Z`) y estado vacío informativo.
+8. **Ticket 08 — Alta Dinámica de Expedientes (`src/components/06_DemoIntegradora.jsx`):** Gestión de expedientes con `useState` y formulario controlado (`Nombre completo`, `Nota` entre 0 y 10, `Módulos` separados por comas) con asignación de `id` único y limpieza automática al enviar.
+9. **Ticket 09 — Cuadro de Mando KPIs (`src/components/ResumenKPIs.jsx`, `src/components/06_DemoIntegradora.jsx`):** Componente reutilizable `<ResumenKPIs alumnos={...} />` con 3 indicadores dinámicos: *Total de alumnos*, *Nota media del grupo* (2 decimales) y *Porcentaje de aprobados* (`%`).
+10. **Ticket 10 — Persistencia en `localStorage` y Build de Producción (`src/components/06_DemoIntegradora.jsx`):** Guardado y carga automática en `localStorage`, botón `"Restablecer datos iniciales"` y verificación de build limpio sin warnings ni errores.
+
+---
+
+## Puesta en marcha local
+
+1. Instala las dependencias:
    ```bash
    npm install
    ```
-3. Inicia el servidor de desarrollo:
+2. Inicia el servidor de desarrollo:
    ```bash
    npm run dev
    ```
-   Se abrirá automáticamente en `http://localhost:5173`.
+   Se abrirá en `http://localhost:5173`.
+3. Genera la compilación de producción (en `dist/`):
+   ```bash
+   npm run build
+   ```
 
-## Guion sugerido para la exposición en clase
+## Despliegue en Vercel
 
-Cada pestaña de la aplicación corresponde a un archivo numerado dentro de `src/components/`, con comentarios guiados (`[CLAVE EXPOSICIÓN]`):
-
-1. `01_SintaxisYFragmentos.jsx` — Nodo raíz único, Fragmentos (`<>...</>`), cierre obligatorio, `className`, `htmlFor` y componentes en Mayúscula.
-2. `02_ExpresionesYEstilos.jsx` — Llaves `{ }` (expresiones vs. sentencias), estilos en línea `style={{ }}` en `camelCase` y valores ignorados por React.
-3. `03_RenderizadoCondicional.jsx` — *Early return*, operador ternario (`? :`), operador `&&` y demostración en vivo de la **trampa del `0`**.
-4. `04_ListasYKeys.jsx` — Transformación de arrays con `.map()` y la importancia real de la prop `key` en el algoritmo de reconciliación.
-5. `05_EventosYSeguridadXSS.jsx` — Eventos `onClick={fn}` vs. `onClick={() => fn(arg)}` y demostración práctica de protección automática contra **XSS**.
-6. `06_DemoIntegradora.jsx` — Ejemplo completo integrando todas las reglas de JSX en un mini-panel de módulos.
+Configuración detectada automáticamente para **Vite**:
+- **Framework Preset:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Rama de producción:** `main`

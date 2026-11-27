@@ -21,20 +21,38 @@ const MODULOS_INICIALES = [
 export default function ListasYKeys() {
   const [modulos, setModulos] = useState(MODULOS_INICIALES);
   const [nuevoNombre, setNuevoNombre] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  const [errorModulo, setErrorModulo] = useState('');
 
   const agregarModulo = (e) => {
     e.preventDefault();
-    if (!nuevoNombre.trim()) return;
+    const nombreLimpio = nuevoNombre.trim();
+
+    if (!nombreLimpio) {
+      setErrorModulo('Introduce el nombre del módulo antes de añadirlo.');
+      return;
+    }
+
+    // Control de duplicados por nombre sin distinguir mayúsculas/minúsculas
+    const yaExiste = modulos.some(
+      (m) => m.nombre.toLowerCase() === nombreLimpio.toLowerCase()
+    );
+
+    if (yaExiste) {
+      setErrorModulo(`El módulo "${nombreLimpio}" ya existe en el catálogo.`);
+      return;
+    }
 
     const nuevo = {
       id: `mod-${Date.now()}`, // ID único estable (mejor que usar el índice del array)
       codigo: 'OPT',
-      nombre: nuevoNombre.trim(),
+      nombre: nombreLimpio,
       horas: 60
     };
     // Insertamos al principio para demostrar que React conserva la identidad de cada fila
     setModulos([nuevo, ...modulos]);
     setNuevoNombre('');
+    setErrorModulo('');
   };
 
   const eliminarModulo = (idAEliminar) => {
@@ -44,6 +62,14 @@ export default function ListasYKeys() {
   const invertirOrden = () => {
     setModulos([...modulos].reverse());
   };
+
+  // Filtrado en tiempo real por nombre o código del módulo
+  const termino = busqueda.trim().toLowerCase();
+  const modulosFiltrados = modulos.filter(
+    (m) =>
+      m.nombre.toLowerCase().includes(termino) ||
+      m.codigo.toLowerCase().includes(termino)
+  );
 
   return (
     <section className="card">
@@ -60,7 +86,10 @@ export default function ListasYKeys() {
           style={{ flex: '1 1 260px', marginTop: 0 }}
           placeholder="Añadir nuevo módulo al principio de la lista..."
           value={nuevoNombre}
-          onChange={(e) => setNuevoNombre(e.target.value)}
+          onChange={(e) => {
+            setNuevoNombre(e.target.value);
+            if (errorModulo) setErrorModulo('');
+          }}
         />
         <button type="submit" className="btn">Añadir módulo</button>
         <button type="button" className="btn btn-secondary" onClick={invertirOrden}>
@@ -68,14 +97,40 @@ export default function ListasYKeys() {
         </button>
       </form>
 
+      {errorModulo && (
+        <p className="alert-error" role="alert">
+          {errorModulo}
+        </p>
+      )}
+
+      {/* Buscador en tiempo real */}
+      <div style={{ marginTop: '0.85rem' }}>
+        <label htmlFor="buscador-modulos" style={{ fontSize: '0.9rem', fontWeight: 600 }}>
+          Buscar en el catálogo (por nombre o código):
+        </label>
+        <input
+          id="buscador-modulos"
+          type="search"
+          className="input"
+          placeholder="Ej.: DI, Interfaces, Datos..."
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+      </div>
+
+      {/* Contador dinámico de módulos mostrados */}
+      <p style={{ marginTop: '0.85rem', fontSize: '0.88rem', color: 'var(--muted)', fontWeight: 600 }}>
+        Mostrando {modulosFiltrados.length} de {modulos.length} módulos
+      </p>
+
       <ul className="list">
-        {modulos.map((modulo) => (
+        {modulosFiltrados.map((modulo) => (
           // [CLAVE EXPOSICIÓN] La `key` va siempre en el elemento raíz del `.map()`
           <li key={modulo.id} className="list-item">
             <div>
               <span className="pill" style={{ marginRight: '0.6rem' }}>{modulo.codigo}</span>
               <strong>{modulo.nombre}</strong>
-              <span style={{ color: '#94a3b8', marginLeft: '0.5rem', fontSize: '0.85rem' }}>
+              <span style={{ color: 'var(--muted)', marginLeft: '0.5rem', fontSize: '0.85rem' }}>
                 ({modulo.horas} h · key: <code className="code-inline">{modulo.id}</code>)
               </span>
             </div>
@@ -90,9 +145,11 @@ export default function ListasYKeys() {
         ))}
       </ul>
 
-      {modulos.length === 0 && (
-        <p className="subtitle" style={{ marginTop: '0.75rem' }}>
-          No quedan módulos en la lista. Añade uno nuevo arriba.
+      {modulosFiltrados.length === 0 && (
+        <p className="empty-state">
+          {modulos.length === 0
+            ? 'No quedan módulos en la lista. Añade uno nuevo arriba.'
+            : 'No se encontraron módulos que coincidan con tu búsqueda.'}
         </p>
       )}
 

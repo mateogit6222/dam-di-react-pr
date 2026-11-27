@@ -21,39 +21,59 @@ const SECCIONES = [
 
 export default function App() {
   const [activa, setActiva] = useState('01');
+  // Estado para alternar entre tema oscuro (por defecto) y tema claro
+  const [temaOscuro, setTemaOscuro] = useState(true);
 
   // Localizamos dinámicamente el componente a renderizar según la pestaña activa
   const seccionActual = SECCIONES.find((sec) => sec.id === activa);
   const ComponenteActivo = seccionActual.componente;
 
   return (
-    <div className="layout">
-      <header className="header">
-        <div>
-          <h1>M10.2. JSX (JavaScript XML) con React</h1>
-          <p>Demostración interactiva para exposición en clase · Abre los archivos de src/components/ en VS Code</p>
-        </div>
-        <span className="pill">React 18 + Vite</span>
-      </header>
+    <div className={`app-container ${temaOscuro ? 'tema-oscuro' : 'tema-claro'}`}>
+      <div className="layout">
+        <header className="header">
+          <div>
+            <h1>M10.2. JSX (JavaScript XML) con React</h1>
+            <p>Demostración interactiva para exposición en clase · Abre los archivos de src/components/ en VS Code</p>
+          </div>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setTemaOscuro((prev) => !prev)}
+            >
+              {temaOscuro ? '☀️ Modo claro' : '🌙 Modo oscuro'}
+            </button>
+            <span className="pill">React 18 + Vite</span>
+          </div>
+        </header>
 
-      {/* Navegación generada dinámicamente con .map() y key única */}
-      <nav className="tabs" aria-label="Temas de JSX">
-        {SECCIONES.map((sec) => (
-          <button
-            key={sec.id}
-            type="button"
-            className={`tab-btn ${activa === sec.id ? 'active' : ''}`}
-            onClick={() => setActiva(sec.id)}
-          >
-            {sec.titulo}
-          </button>
-        ))}
-      </nav>
+        {/* Navegación generada dinámicamente con .map() y key única */}
+        <nav className="tabs" aria-label="Temas de JSX">
+          {SECCIONES.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              className={`tab-btn ${activa === sec.id ? 'active' : ''}`}
+              onClick={() => setActiva(sec.id)}
+            >
+              {sec.titulo}
+            </button>
+          ))}
+        </nav>
 
-      {/* Renderizamos el componente seleccionado */}
-      <main>
-        <ComponenteActivo />
-      </main>
+        {/* Renderizamos el componente seleccionado */}
+        <main>
+          <ComponenteActivo />
+        </main>
+
+        {/* Pie de página corporativo con año calculado dinámicamente */}
+        <footer className="footer">
+          <span>Mateo García Carrasco</span>
+          <span>Desarrollo de Interfaces - DAM</span>
+          <span>&copy; {new Date().getFullYear()}</span>
+        </footer>
+      </div>
     </div>
   );
 }
