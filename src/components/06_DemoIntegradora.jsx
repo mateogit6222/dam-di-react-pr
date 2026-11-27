@@ -11,7 +11,7 @@ import { useState } from 'react';
 // - Comunicación mediante props y composición de componentes
 // ============================================================================
 
-const EXPEDIENTES = [
+const EXPEDIENTES_INICIALES = [
   { id: 101, nombre: 'Lucía Serrano', nota: 8.7, modulos: ['DI', 'PSP', 'AD'] },
   { id: 102, nombre: 'Marcos Vega', nota: 4.3, modulos: ['DI', 'SGE'] },
   { id: 103, nombre: 'Sofía Navarro', nota: 9.5, modulos: ['DI', 'PSP', 'AD', 'PMDM'] }
@@ -55,14 +55,60 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
 }
 
 export default function DemoIntegradora() {
+  const [expedientes, setExpedientes] = useState(EXPEDIENTES_INICIALES);
   const [soloAprobados, setSoloAprobados] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('nota-desc');
   const [seleccionado, setSeleccionado] = useState(null);
 
+  // Estado controlado del formulario de alta de nuevos expedientes
+  const [nuevoNombre, setNuevoNombre] = useState('');
+  const [nuevaNota, setNuevaNota] = useState('');
+  const [nuevosModulos, setNuevosModulos] = useState('');
+  const [errorFormulario, setErrorFormulario] = useState('');
+
+  const manejarAltaExpediente = (e) => {
+    e.preventDefault();
+    const nombreLimpio = nuevoNombre.trim();
+    const notaNumerica = Number(nuevaNota);
+
+    if (!nombreLimpio) {
+      setErrorFormulario('El nombre completo del alumno es obligatorio.');
+      return;
+    }
+
+    if (nuevaNota === '' || Number.isNaN(notaNumerica) || notaNumerica < 0 || notaNumerica > 10) {
+      setErrorFormulario('La nota debe ser un número comprendido entre 0 y 10.');
+      return;
+    }
+
+    // Parseamos los módulos separados por comas eliminando vacíos y duplicados
+    const modulosLimpios = [
+      ...new Set(
+        nuevosModulos
+          .split(',')
+          .map((mod) => mod.trim().toUpperCase())
+          .filter(Boolean)
+      )
+    ];
+
+    const nuevoExpediente = {
+      id: Date.now(),
+      nombre: nombreLimpio,
+      nota: Math.round(notaNumerica * 10) / 10,
+      modulos: modulosLimpios
+    };
+
+    setExpedientes((prev) => [nuevoExpediente, ...prev]);
+    setNuevoNombre('');
+    setNuevaNota('');
+    setNuevosModulos('');
+    setErrorFormulario('');
+  };
+
   // Filtrado combinable por nombre y estado académico
   const termino = busqueda.trim().toLowerCase();
-  const listaFiltrada = EXPEDIENTES.filter((alumno) => {
+  const listaFiltrada = expedientes.filter((alumno) => {
     const coincideNombre = alumno.nombre.toLowerCase().includes(termino);
     const cumpleNota = soloAprobados ? alumno.nota >= 5 : true;
     return coincideNombre && cumpleNota;
@@ -82,6 +128,82 @@ export default function DemoIntegradora() {
         <p className="subtitle">
           Composición de componentes reutilizables aplicando todas las reglas de JSX.
         </p>
+
+        {/* Formulario controlado para dar de alta nuevos expedientes */}
+        <form className="box" onSubmit={manejarAltaExpediente} style={{ marginBottom: '1rem' }}>
+          <h3 style={{ marginTop: 0 }}>Nuevo expediente académico</h3>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '0.75rem',
+              alignItems: 'end'
+            }}
+          >
+            <div>
+              <label htmlFor="alta-nombre" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                Nombre completo *
+              </label>
+              <input
+                id="alta-nombre"
+                type="text"
+                className="input"
+                placeholder="Ej.: Mateo García"
+                value={nuevoNombre}
+                onChange={(e) => {
+                  setNuevoNombre(e.target.value);
+                  if (errorFormulario) setErrorFormulario('');
+                }}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="alta-nota" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                Nota (0 a 10) *
+              </label>
+              <input
+                id="alta-nota"
+                type="number"
+                min={0}
+                max={10}
+                step="0.1"
+                className="input"
+                placeholder="Ej.: 8.5"
+                value={nuevaNota}
+                onChange={(e) => {
+                  setNuevaNota(e.target.value);
+                  if (errorFormulario) setErrorFormulario('');
+                }}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="alta-modulos" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                Módulos (separados por comas)
+              </label>
+              <input
+                id="alta-modulos"
+                type="text"
+                className="input"
+                placeholder="Ej.: DI, PSP, AD"
+                value={nuevosModulos}
+                onChange={(e) => setNuevosModulos(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <button type="submit" className="btn" style={{ width: '100%' }}>
+                Añadir expediente
+              </button>
+            </div>
+          </div>
+
+          {errorFormulario && (
+            <p className="alert-error" role="alert">
+              {errorFormulario}
+            </p>
+          )}
+        </form>
 
         {/* Controles de búsqueda, filtro y ordenación */}
         <div
